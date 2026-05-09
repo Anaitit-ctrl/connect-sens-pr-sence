@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Connect & Sens — Médias Sociaux</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0f0a08;color:#f0ebe5;min-height:100vh;padding:12px}
+:root{--red:#C0392B;--red-light:#FAECE7;--red-dark:#711B13;--gold:#BA7517;--cream:#F9F6F0;--dark:#1A0A06;--muted:#888780}
+
+/* HEADER */
+.header{display:flex;align-items:center;gap:10px;padding:10px 0 14px;border-bottom:1px solid rgba(192,57,43,.2);margin-bottom:12px}
+.header-title{font-size:13px;font-weight:600;color:var(--cream);letter-spacing:.04em}
+.header-sub{font-size:10px;color:var(--muted)}
+.header-dot{width:8px;height:8px;border-radius:50%;background:var(--red);flex-shrink:0}
+
+/* CHANNELS */
+.ch-strip{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.ch-pill{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:20px;border:1px solid rgba(255,255,255,.12);cursor:pointer;font-size:11px;font-weight:500;color:var(--muted);background:rgba(255,255,255,.04);transition:all .15s}
+.ch-pill.active{color:#fff;border-color:transparent}
+.ch-pill:hover:not(.active){border-color:rgba(192,57,43,.4);color:#f0ebe5}
+
+/* MAIN */
+.main{display:grid;grid-template-columns:1fr 200px;gap:10px;align-items:start}
+@media(max-width:640px){.main{grid-template-columns:1fr}}
+
+/* CALENDAR */
+.cal-wrap{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;overflow:hidden}
+.cal-header{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.06)}
+.cal-month{font-size:13px;font-weight:600;color:var(--cream)}
+.cal-nav{background:none;border:none;cursor:pointer;color:var(--muted);padding:4px 8px;border-radius:6px;font-size:15px;line-height:1}
+.cal-nav:hover{background:rgba(255,255,255,.08);color:var(--cream)}
+.cal-dow{display:grid;grid-template-columns:repeat(7,1fr);background:rgba(255,255,255,.03)}
+.cal-dh{font-size:9px;text-align:center;color:var(--muted);padding:5px 0;font-weight:600;letter-spacing:.06em}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr)}
+.cal-cell{min-height:36px;padding:3px;border-right:1px solid rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.04);cursor:pointer;position:relative}
+.cal-cell:hover{background:rgba(255,255,255,.05)}
+.cal-cell.selected{background:rgba(192,57,43,.12)}
+.cal-num{font-size:10px;color:rgba(255,255,255,.35);padding:1px 3px;display:inline-block;border-radius:50%;width:18px;height:18px;text-align:center;line-height:16px}
+.cal-cell.today .cal-num{background:var(--red);color:#fff;font-weight:600}
+.cal-cell.other-month .cal-num{color:rgba(255,255,255,.12)}
+.dot-wrap{display:flex;flex-wrap:wrap;gap:2px;padding:2px 2px}
+.dot{width:5px;height:5px;border-radius:50%}
+
+/* FORM */
+.form-wrap{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:12px;margin-top:10px}
+.form-title{font-size:11px;font-weight:600;color:var(--cream);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.form-title::before{content:'';width:3px;height:12px;background:var(--red);border-radius:2px;display:inline-block}
+.form-row{margin-bottom:8px}
+.form-label{font-size:10px;color:var(--muted);margin-bottom:3px;display:block;letter-spacing:.04em;text-transform:uppercase}
+.form-input{width:100%;padding:7px 10px;font-size:11px;border:1px solid rgba(255,255,255,.1);border-radius:8px;background:rgba(255,255,255,.06);color:var(--cream);font-family:inherit}
+.form-input:focus{outline:none;border-color:rgba(192,57,43,.5)}
+.form-input option{background:#1A0A06;color:var(--cream)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn-add{width:100%;padding:8px;background:var(--red);color:#fff;border:none;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer;margin-top:4px;letter-spacing:.04em}
+.btn-add:hover{background:#A32D2D}
+.canva-btn{width:100%;padding:7px;background:rgba(124,58,237,.15);color:#a78bfa;border:1px solid rgba(124,58,237,.25);border-radius:8px;font-size:11px;cursor:pointer;margin-top:6px;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:5px}
+.canva-btn:hover{background:rgba(124,58,237,.25)}
+
+/* IG PREVIEW */
+.preview-wrap{}
+.preview-label{font-size:9px;color:var(--muted);margin-bottom:6px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.ig-phone{background:#000;border-radius:18px;padding:8px 6px 10px;border:1px solid rgba(255,255,255,.1)}
+.ig-sbar{display:flex;justify-content:space-between;padding:0 6px 5px;font-size:8px;color:rgba(255,255,255,.3)}
+.ig-topbar{display:flex;align-items:center;justify-content:space-between;padding:0 8px 5px}
+.ig-handle{font-size:10px;font-weight:600;color:#fff}
+.ig-icons{display:flex;gap:6px;font-size:13px;color:rgba(255,255,255,.6)}
+.ig-profile{display:flex;align-items:center;gap:6px;padding:4px 8px 5px}
+.ig-av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;border:1.5px solid}
+.ig-stats{display:flex;gap:10px}
+.ig-stat{text-align:center}
+.ig-sn{font-size:10px;font-weight:600;color:#fff}
+.ig-sl{font-size:8px;color:rgba(255,255,255,.4)}
+.ig-bio{padding:2px 8px 7px;font-size:9px;color:rgba(255,255,255,.65);line-height:1.4}
+.ig-bio strong{color:#fff}
+.ig-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;border-radius:4px;overflow:hidden}
+.ig-cell{aspect-ratio:1;position:relative;display:flex;align-items:center;justify-content:center;font-size:13px;color:rgba(255,255,255,.2);cursor:pointer}
+.ig-cell.next{outline:2px solid var(--red);outline-offset:-2px}
+.ig-cell.filled{color:rgba(255,255,255,.3)}
+.new-tag{position:absolute;top:2px;right:2px;background:var(--red);color:#fff;font-size:7px;padding:1px 4px;border-radius:3px;font-weight:700}
+
+/* POST LIST */
+.post-list-wrap{margin-top:10px}
+.post-sect-label{font-size:9px;color:var(--muted);margin-bottom:6px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.post-item{display:flex;align-items:flex-start;gap:7px;padding:7px 8px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);border-radius:8px;margin-bottom:5px;cursor:pointer;transition:border-color .12s}
+.post-item:hover{border-color:rgba(192,57,43,.3)}
+.post-item.sel{border-color:var(--red)}
+.p-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:3px}
+.p-info{flex:1;min-width:0}
+.p-title{font-size:11px;font-weight:500;color:var(--cream);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p-meta{font-size:10px;color:var(--muted);margin-top:1px}
+.p-status{font-size:9px;padding:2px 7px;border-radius:8px;font-weight:600;flex-shrink:0;white-space:nowrap}
+
+/* EMPTY STATE */
+.empty{font-size:11px;color:var(--muted);padding:10px 0;text-align:center}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-dot"></div>
+  <div>
+    <div class="header-title">Connect & Sens — Calendrier Médias</div>
+    <div class="header-sub">@tit_swtly · @Titiana.f · madero_drainage · TikTok · YouTube</div>
+  </div>
+</div>
+
+<div class="ch-strip" id="chStrip"></div>
+
+<div class="main">
+  <div>
+    <div class="cal-wrap">
+      <div class="cal-header">
+        <button class="cal-nav" onclick="prevMonth()">&#8249;</button>
+        <div class="cal-month" id="calMonth"></div>
+        <button class="cal-nav" onclick="nextMonth()">&#8250;</button>
+      </div>
+      <div class="cal-dow">
+        <div class="cal-dh">L</div><div class="cal-dh">M</div><div class="cal-dh">M</div>
+        <div class="cal-dh">J</div><div class="cal-dh">V</div><div class="cal-dh">S</div><div class="cal-dh">D</div>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+
+    <div class="form-wrap">
+      <div class="form-title">Nouvelle publication</div>
+      <div class="form-row">
+        <label class="form-label">Titre / Caption</label>
+        <input class="form-input" id="fTitle" type="text" placeholder="Ex: Kizomba — le corps parle…">
+      </div>
+      <div class="form-grid">
+        <div class="form-row">
+          <label class="form-label">Canal</label>
+          <select class="form-input" id="fChannel">
+            <option value="kiz">@tit_swtly (danse)</option>
+            <option value="soins">@Titiana.f soins</option>
+            <option value="drainage">madero_drainage</option>
+            <option value="tiktok">TikTok</option>
+            <option value="youtube">YouTube</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label class="form-label">Date</label>
+          <input class="form-input" id="fDate" type="date">
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-row">
+          <label class="form-label">Type</label>
+          <select class="form-input" id="fType">
+            <option>Reel</option><option>Post</option><option>Story</option>
+            <option>Carrousel</option><option>Live</option><option>Vidéo</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label class="form-label">Statut</label>
+          <select class="form-input" id="fStatus">
+            <option value="idea">Idée</option>
+            <option value="draft">Brouillon</option>
+            <option value="canva">En création</option>
+            <option value="ready">Prêt</option>
+            <option value="posted">Publié</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn-add" onclick="addPost()">+ Ajouter au calendrier</button>
+      <a class="canva-btn" href="https://www.canva.com" target="_blank">
+        &#128279; Ouvrir Canva pour créer le visuel
+      </a>
+    </div>
+
+    <div class="post-list-wrap">
+      <div class="post-sect-label">Publications planifiées</div>
+      <div id="postList"></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="preview-label" id="previewLabel">Aperçu — @tit_swtly</div>
+    <div class="ig-phone">
+      <div class="ig-sbar"><span>9:41</span><span>&#128246;</span></div>
+      <div class="ig-topbar">
+        <div class="ig-handle" id="igHandle">@tit_swtly</div>
+        <div class="ig-icons"><span>&#128276;</span><span>&#128232;</span></div>
+      </div>
+      <div class="ig-profile">
+        <div class="ig-av" id="igAv" style="background:rgba(192,57,43,.2);color:#C0392B;border-color:#C0392B">TS</div>
+        <div class="ig-stats">
+          <div class="ig-stat"><div class="ig-sn" id="igPosts">0</div><div class="ig-sl">posts</div></div>
+          <div class="ig-stat"><div class="ig-sn">—</div><div class="ig-sl">abon.</div></div>
+          <div class="ig-stat"><div class="ig-sn">—</div><div class="ig-sl">suivi</div></div>
+        </div>
+      </div>
+      <div class="ig-bio">
+        <strong id="igName">KIZ'Essence</strong><br>
+        <span id="igDesc">Kizomba · Connexion corps & âme<br>✨ Connect & Sens</span>
+      </div>
+      <div class="ig-grid" id="igGrid"></div>
+    </div>
+
+    <div style="margin-top:10px">
+      <div class="post-sect-label">Prochaines publis</div>
+      <div id="nextPubs"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const CHANNELS = [
+  {id:'kiz',label:'@tit_swtly',color:'#C0392B',av:'TS',name:'KIZ\'Essence',bio:'Kizomba · Connexion corps & âme\n✨ Connect & Sens',
+   grid:['#C0392B22','#1A0A0633','#C0392B15','#1A0A0644','#C0392B28','#2d0a0633','#C0392B18','#1A0A0622','#C0392B30']},
+  {id:'soins',label:'@Titiana.f',color:'#BA7517',av:'TF',name:'Titiana.f — Soins',bio:'Soins holistiques · AQUAZEN\n🌿 Bien-être premium',
+   grid:['#BA751722','#F9F0E022','#D85A3018','#BA751730','#F9F0E018','#D85A3022','#BA751715','#F9F0E015','#D85A3028']},
+  {id:'drainage',label:'madero_drainage',color:'#1D9E75',av:'MD',name:'Madero Drainage',bio:'Drainage madero · Rouen\n💆 Sculptez votre corps',
+   grid:['#1D9E7522','#E1F5EE15','#0F6E5622','#1D9E7530','#E1F5EE18','#0F6E5618','#1D9E7518','#E1F5EE12','#0F6E5625']},
+  {id:'tiktok',label:'TikTok',color:'#f0f0f0',av:'CS',name:'Connect & Sens',bio:'Reconnexion corps & sens\n💫 Kizomba · Soins · Leadership',
+   grid:['#33333355','#11111166','#22222244','#44444455','#22222233','#11111155','#33333344','#22222266','#11111144']},
+  {id:'youtube',label:'YouTube',color:'#FF0000',av:'C&S',name:'Connect & Sens',bio:'Masterclass · Bien-être · Danse\n🎬 Programmes & replays',
+   grid:['#FF000022','#1A000022','#FF000018','#2A000033','#FF000025','#1A000044','#FF000015','#1A000022','#FF000030']}
+];
+
+const SCOLS = {idea:'#888780',draft:'#BA7517',canva:'#7C3AED',ready:'#0F6E56',posted:'#C0392B'};
+const SLBLS = {idea:'Idée',draft:'Brouillon',canva:'Canva',ready:'Prêt',posted:'Publié'};
+const PCOLS = {kiz:'#C0392B',soins:'#BA7517',drainage:'#1D9E75',tiktok:'#888780',youtube:'#993C1D'};
+
+let active='kiz', year=new Date().getFullYear(), month=new Date().getMonth();
+let posts=JSON.parse(localStorage.getItem('cs_posts2')||'[]');
+let selDate=null;
+
+const MONTHS=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+
+function save(){localStorage.setItem('cs_posts2',JSON.stringify(posts));}
+
+function initChannels(){
+  const s=document.getElementById('chStrip');
+  s.innerHTML=CHANNELS.map(c=>`<div class="ch-pill${c.id===active?' active':''}" id="cp_${c.id}" style="${c.id===active?'background:'+c.color+';border-color:'+c.color+';color:#fff':''}" onclick="selCh('${c.id}')">${c.label}</div>`).join('');
+}
+
+function selCh(id){
+  active=id;
+  document.querySelectorAll('.ch-pill').forEach(p=>{p.classList.remove('active');p.style.background='';p.style.borderColor='';p.style.color='';});
+  const p=document.getElementById('cp_'+id);
+  const ch=CHANNELS.find(c=>c.id===id);
+  p.classList.add('active');p.style.background=ch.color;p.style.borderColor=ch.color;p.style.color='#fff';
+  document.getElementById('fChannel').value=id;
+  renderAll();
+}
+
+function renderAll(){updatePreview();renderCal();renderPosts();renderNext();}
+
+function updatePreview(){
+  const ch=CHANNELS.find(c=>c.id===active);
+  document.getElementById('previewLabel').textContent='Aperçu — '+ch.label;
+  document.getElementById('igHandle').textContent=ch.label;
+  const av=document.getElementById('igAv');
+  av.textContent=ch.av;av.style.color=ch.color;av.style.borderColor=ch.color;av.style.background=ch.color+'22';
+  document.getElementById('igName').textContent=ch.name;
+  document.getElementById('igDesc').innerHTML=ch.bio.replace('\n','<br>');
+  const pub=posts.filter(p=>p.channel===active&&p.status==='posted');
+  document.getElementById('igPosts').textContent=pub.length;
+  const g=document.getElementById('igGrid');
+  const cells=[];
+  for(let i=0;i<9;i++){
+    const filled=i<pub.length;
+    const isNext=i===pub.length;
+    cells.push(`<div class="ig-cell${filled?' filled':isNext?' next':''}" style="background:${ch.grid[i]||ch.grid[0]}">${filled&&i===0?'<span class="new-tag">NEW</span>':isNext?'<span style="color:'+ch.color+';font-size:16px">+</span>':'<span>&#128247;</span>'}</div>`);
+  }
+  g.innerHTML=cells.join('');
+}
+
+function renderCal(){
+  document.getElementById('calMonth').textContent=MONTHS[month]+' '+year;
+  const g=document.getElementById('calGrid');
+  const first=new Date(year,month,1);
+  let sd=first.getDay();sd=sd===0?6:sd-1;
+  const dim=new Date(year,month+1,0).getDate();
+  const dip=new Date(year,month,0).getDate();
+  const today=new Date();
+  let cells='';
+  for(let i=0;i<sd;i++){
+    cells+=`<div class="cal-cell other-month"><div class="cal-num">${dip-sd+1+i}</div></div>`;
+  }
+  for(let d=1;d<=dim;d++){
+    const ds=`${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const dp=posts.filter(p=>p.date===ds&&p.channel===active);
+    const isT=today.getDate()===d&&today.getMonth()===month&&today.getFullYear()===year;
+    const isSel=selDate===ds;
+    const dots=dp.slice(0,4).map(p=>`<div class="dot" style="background:${PCOLS[p.channel]||'#888'}"></div>`).join('');
+    cells+=`<div class="cal-cell${isT?' today':''}${isSel?' selected':''}" onclick="selD('${ds}')"><div class="cal-num">${d}</div><div class="dot-wrap">${dots}</div></div>`;
+  }
+  const rem=(7-((sd+dim)%7))%7;
+  for(let i=1;i<=rem;i++) cells+=`<div class="cal-cell other-month"><div class="cal-num">${i}</div></div>`;
+  g.innerHTML=cells;
+}
+
+function selD(d){selDate=d;document.getElementById('fDate').value=d;renderCal();renderPosts();}
+function prevMonth(){month--;if(month<0){month=11;year--;}renderAll();}
+function nextMonth(){month++;if(month>11){month=0;year++;}renderAll();}
+
+function renderPosts(){
+  const c=document.getElementById('postList');
+  const filtered=posts.filter(p=>p.channel===active).sort((a,b)=>a.date.localeCompare(b.date));
+  if(!filtered.length){c.innerHTML='<div class="empty">Aucune publication — ajoutes-en une !</div>';return;}
+  c.innerHTML=filtered.map(p=>`
+    <div class="post-item" onclick="cycleStatus('${p.id}')">
+      <div class="p-dot" style="background:${SCOLS[p.status]}"></div>
+      <div class="p-info">
+        <div class="p-title">${p.title}</div>
+        <div class="p-meta">${fmtDate(p.date)} · ${p.type}</div>
+      </div>
+      <span class="p-status" style="background:${SCOLS[p.status]}20;color:${SCOLS[p.status]}">${SLBLS[p.status]}</span>
+    </div>`).join('');
+}
+
+function renderNext(){
+  const c=document.getElementById('nextPubs');
+  const today=new Date().toISOString().split('T')[0];
+  const upcoming=posts.filter(p=>p.channel===active&&p.date>=today&&p.status!=='posted').sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3);
+  if(!upcoming.length){c.innerHTML='<div class="empty">Rien de prévu</div>';return;}
+  c.innerHTML=upcoming.map(p=>`
+    <div style="padding:5px 0;border-bottom:1px solid rgba(255,255,255,.06)">
+      <div style="font-size:10px;font-weight:500;color:#f0ebe5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.title}</div>
+      <div style="font-size:9px;color:var(--muted);margin-top:1px">${fmtDate(p.date)} · <span style="color:${SCOLS[p.status]}">${SLBLS[p.status]}</span></div>
+    </div>`).join('');
+}
+
+const SCYCLE=['idea','draft','canva','ready','posted'];
+function cycleStatus(id){
+  const p=posts.find(x=>x.id===id);if(!p)return;
+  p.status=SCYCLE[(SCYCLE.indexOf(p.status)+1)%SCYCLE.length];
+  save();renderAll();
+}
+
+function fmtDate(d){
+  const dt=new Date(d+'T12:00:00');
+  return dt.toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
+}
+
+function addPost(){
+  const title=document.getElementById('fTitle').value.trim();
+  const date=document.getElementById('fDate').value;
+  if(!title||!date)return;
+  const channel=document.getElementById('fChannel').value;
+  const type=document.getElementById('fType').value;
+  const status=document.getElementById('fStatus').value;
+  posts.push({id:Date.now().toString(),title,channel,date,type,status});
+  save();
+  document.getElementById('fTitle').value='';
+  active=channel;
+  initChannels();
+  renderAll();
+}
+
+// Seed data si vide
+if(!posts.length){
+  posts=[
+    {id:'1',title:'Kizomba — le corps parle avant les mots',channel:'kiz',date:'2026-05-12',type:'Reel',status:'draft'},
+    {id:'2',title:'Et si le problème n\'était pas ta danse ?',channel:'kiz',date:'2026-05-22',type:'Reel',status:'ready'},
+    {id:'3',title:'Soin énergétique — ce que votre corps vous dit',channel:'soins',date:'2026-05-16',type:'Carrousel',status:'draft'},
+    {id:'4',title:'Rituel bien-être à faire chez soi en 5 min',channel:'soins',date:'2026-05-20',type:'Reel',status:'idea'},
+    {id:'5',title:'Massage Madero — sculptez naturellement',channel:'drainage',date:'2026-05-14',type:'Reel',status:'canva'},
+    {id:'6',title:'Le stress est dans votre corps — et ton corps sait',channel:'tiktok',date:'2026-05-18',type:'Vidéo',status:'idea'},
+    {id:'7',title:'Replay Masterclass KIZ\'Essence',channel:'youtube',date:'2026-05-30',type:'Vidéo',status:'idea'}
+  ];
+  save();
+}
+
+document.getElementById('fDate').value=new Date().toISOString().split('T')[0];
+initChannels();
+renderAll();
+</script>
+</body>
+</html>
